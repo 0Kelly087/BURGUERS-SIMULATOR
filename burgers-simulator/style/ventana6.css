@@ -1,0 +1,7 @@
+/* Ventana 5 & 6 inherit from ventana4.css */
+/* Extra: blinking cursor for running state */
+.cursor-blink::after {
+  content: '_';
+  animation: pulse-glow 0.8s infinite;
+  color: var(--orange);
+}

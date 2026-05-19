@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Burgers — Simulación Corriendo</title>
+  <link rel="stylesheet" href="../style/main.css"/>
+  <link rel="stylesheet" href="../style/nav.css"/>
+  <link rel="stylesheet" href="../style/ventana4.css"/>
+  <link rel="stylesheet" href="../style/ventana5.css"/>
+</head>
+<body>
+<div class="page-wrap">
+  <div id="navbar-placeholder" data-page="simulacion" data-depth="1"></div>
+
+  <div class="sim-wrap">
+    <aside class="sim-sidebar">
+      <div class="sim-section-title">Parámetros</div>
+      <div class="param-group">
+        <div class="param-field">
+          <label>Temperatura inicial (°C)</label>
+          <input type="number" id="p-temp" value="25"/>
+        </div>
+        <div class="param-field">
+          <label>Tiempo inicial (s)</label>
+          <input type="number" id="p-t0" value="0"/>
+        </div>
+        <div class="param-field">
+          <label>Distancia (m)</label>
+          <input type="number" id="p-dist" value="10"/>
+        </div>
+        <div class="param-field">
+          <label>Viscosidad ν</label>
+          <input type="number" id="p-nu" value="0.05" step="0.01"/>
+        </div>
+      </div>
+      <button class="btn-primary sim-apply-btn" onclick="applyParams()">APLICAR</button>
+    </aside>
+
+    <main class="sim-main">
+      <div class="card">
+        <div class="controls-title">Controles de Tiempo</div>
+        <div class="controls-btns">
+          <button class="ctrl-btn ctrl-btn-start" id="btn-start" onclick="handleStart()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            INICIAR
+          </button>
+          <button class="ctrl-btn ctrl-btn-pause" id="btn-pause" onclick="handlePause()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            PAUSAR
+          </button>
+          <button class="ctrl-btn ctrl-btn-reset" id="btn-reset" onclick="handleReset()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+            REINICIAR
+          </button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;gap:40px;align-items:center;flex-wrap:wrap;">
+        <div class="readout-block">
+          <div class="controls-title">Cronómetro</div>
+          <div class="readout-value running cursor-blink" id="chrono">00:02:37</div>
+        </div>
+        <div class="thermo-wrap">
+          <div class="thermo-label">TEMPERATURA<br>ACTUAL</div>
+          <div class="thermo-visual">
+            <div class="thermo-fill" id="thermo-fill" style="height:30%"></div>
+          </div>
+          <div class="thermo-value" id="temp-display">25 °C</div>
+        </div>
+      </div>
+
+      <div class="sim-status status-running" id="sim-status">▶ &nbsp; Tiempo corriendo...</div>
+    </main>
+  </div>
+</div>
+
+<script src="../js/nav.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/simulacion.js"></script>
+<script>
+  let params = { temp:25, t0:0, dist:10, nu:0.05 };
+
+  function applyParams(){
+    params.temp = parseFloat(document.getElementById('p-temp').value)||25;
+    params.dist = parseFloat(document.getElementById('p-dist').value)||0;
+    params.nu   = parseFloat(document.getElementById('p-nu').value)||0.05;
+  }
+
+  function handleStart(){
+    document.getElementById('btn-start').disabled=true;
+    BurgersSimulator.start(t=>{
+      document.getElementById('chrono').textContent=formatTime(t);
+      const T=params.temp*Math.exp(-params.nu*t*0.5);
+      document.getElementById('temp-display').textContent=T.toFixed(1)+' °C';
+      document.getElementById('thermo-fill').style.height=Math.min(Math.max(T/100*80+5,5),95)+'%';
+    });
+  }
+
+  function handlePause(){
+    BurgersSimulator.pause();
+    document.getElementById('btn-start').disabled=false;
+    document.getElementById('sim-status').className='sim-status status-paused';
+    document.getElementById('sim-status').textContent='⏸  Pausado.';
+  }
+
+  function handleReset(){
+    BurgersSimulator.reset();
+    document.getElementById('chrono').textContent='00:00:00';
+    document.getElementById('btn-start').disabled=false;
+    document.getElementById('temp-display').textContent=params.temp+' °C';
+    document.getElementById('sim-status').className='sim-status status-idle';
+    document.getElementById('sim-status').textContent='⬤  Reiniciado.';
+  }
+
+  // Auto-start on load (demo running state)
+  window.addEventListener('load',()=>{ handleStart(); });
+</script>
+</body>
+</html>

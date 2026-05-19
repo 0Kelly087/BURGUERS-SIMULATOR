@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Burgers — Simulación</title>
+  <link rel="stylesheet" href="../style/main.css"/>
+  <link rel="stylesheet" href="../style/nav.css"/>
+  <link rel="stylesheet" href="../style/ventana4.css"/>
+</head>
+<body>
+<div class="page-wrap">
+  <div id="navbar-placeholder" data-page="simulacion" data-depth="1"></div>
+
+  <div class="sim-wrap">
+    <!-- Sidebar parámetros -->
+    <aside class="sim-sidebar">
+      <div class="sim-section-title">Parámetros</div>
+      <div class="param-group">
+
+        <!-- 1. Temperatura: usuario ingresa en °C -->
+        <div class="param-field">
+          <label>Temperatura inicial (°C)</label>
+          <input type="number" id="p-temp" value="25" min="0" max="1000"/>
+        </div>
+
+        <!-- 2. Tiempo: usuario lo ingresa en segundos -->
+        <div class="param-field">
+          <label>Tiempo (s)</label>
+          <input type="number" id="p-time" value="10" min="1" step="1"/>
+          <small style="color:var(--gray);font-size:0.68rem;">Tiempo de inyección para calcular Q</small>
+        </div>
+
+        <!-- 3. Distancia: usuario ingresa en cm, máximo 12 cm -->
+        <div class="param-field">
+          <label>Distancia (cm) <span style="color:var(--orange);">máx. 12 cm</span></label>
+          <input type="number" id="p-dist" value="0" min="0" max="12" step="0.1"/>
+          <small id="dist-warn" style="color:#ff6b6b;font-size:0.68rem;display:none;">⚠ Máximo 12 cm permitido</small>
+        </div>
+
+        <!-- 4. Viscosidad: calculada automáticamente, solo lectura -->
+        <div class="param-field">
+          <label>Viscosidad μ (Pa·s) <span style="color:var(--cyan);font-size:0.65rem;">— calculada</span></label>
+          <input type="text" id="p-nu" value="—" readonly
+            style="background:rgba(0,212,255,0.07);color:var(--cyan);border-color:rgba(0,212,255,0.3);cursor:default;"/>
+          <small style="color:var(--gray);font-size:0.63rem;" id="nu-formula-hint">
+            μ = (π·r⁴·ΔP·t) / (8·L·V) · e^(B/T)
+          </small>
+        </div>
+
+      </div>
+
+      <!-- Constantes fijas (informativo) -->
+      <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px;">
+        <div class="sim-section-title" style="margin-bottom:8px;">Constantes del sistema</div>
+        <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--gray);line-height:1.8;">
+          r aguja = 0.5 mm<br/>
+          L aguja = 38 mm<br/>
+          ΔP = 10 000 Pa<br/>
+          V<sub>iny</sub> = 10 mL<br/>
+          A (glicerina) = 2.414×10⁻⁵<br/>
+          B (glicerina) = 247.8
+        </div>
+      </div>
+
+      <!-- Conexión Arduino -->
+      <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px;">
+        <div class="sim-section-title" style="margin-bottom:10px;">Arduino USB</div>
+        <div id="ard-badge" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;font-family:var(--font-mono);font-size:0.65rem;background:rgba(255,80,80,0.12);border:1px solid rgba(255,80,80,0.35);color:#ff8080;margin-bottom:10px;">
+          <span style="width:7px;height:7px;border-radius:50%;background:currentColor;"></span>
+          <span id="ard-badge-text">DESCONECTADO</span>
+        </div><br/>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button onclick="connectArduino()" id="btn-ard-connect"
+            style="flex:1;padding:8px 6px;background:var(--orange);border:none;border-radius:6px;color:#fff;font-family:var(--font-title);font-size:0.55rem;letter-spacing:0.1em;cursor:pointer;">
+            CONECTAR
+          </button>
+          <button onclick="disconnectArduino()" id="btn-ard-disconnect"
+            style="flex:1;padding:8px 6px;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--gray);font-family:var(--font-title);font-size:0.55rem;letter-spacing:0.1em;cursor:pointer;">
+            DESCONECTAR
+          </button>
+        </div>
+        <!-- Indicadores LED -->
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <div id="ind-azul" style="flex:1;padding:8px;background:rgba(0,0,0,0.3);border:1px solid rgba(0,212,255,0.15);border-radius:6px;text-align:center;transition:all 0.4s;">
+            <div style="font-size:1rem;">🔵</div>
+            <div style="font-family:var(--font-mono);font-size:0.58rem;color:var(--gray);margin-top:2px;" id="ind-azul-txt">OFF</div>
+          </div>
+          <div id="ind-rojo" style="flex:1;padding:8px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,80,80,0.15);border-radius:6px;text-align:center;transition:all 0.4s;">
+            <div style="font-size:1rem;">🔴</div>
+            <div style="font-family:var(--font-mono);font-size:0.58rem;color:var(--gray);margin-top:2px;" id="ind-rojo-txt">OFF</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary sim-apply-btn" onclick="applyParams()">APLICAR</button>
+    </aside>
+
+    <!-- Main -->
+    <main class="sim-main">
+      <div class="card">
+        <div class="controls-title">Controles de Tiempo</div>
+        <div class="controls-btns">
+          <button class="ctrl-btn ctrl-btn-start" id="btn-start" onclick="handleStart()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            INICIAR
+          </button>
+          <button class="ctrl-btn ctrl-btn-pause" id="btn-pause" onclick="handlePause()" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            PAUSAR
+          </button>
+          <button class="ctrl-btn ctrl-btn-reset" id="btn-reset" onclick="handleReset()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+            REINICIAR
+          </button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;gap:40px;align-items:center;flex-wrap:wrap;">
+        <div class="readout-block">
+          <div class="controls-title">Cronómetro</div>
+          <div class="readout-value" id="chrono">00:00:00</div>
+        </div>
+
+        <div class="thermo-wrap">
+          <div class="thermo-label">TEMPERATURA<br>ACTUAL</div>
+          <div class="thermo-visual">
+            <div class="thermo-fill" id="thermo-fill" style="height:30%"></div>
+          </div>
+          <div class="thermo-value" id="temp-display">25 °C</div>
+        </div>
+
+        <!-- Panel viscosidad en tiempo real -->
+        <div class="readout-block" style="margin-left:auto;">
+          <div class="controls-title">Viscosidad μ en curso</div>
+          <div class="readout-value" id="nu-live" style="font-size:1.6rem;color:var(--cyan);text-shadow:0 0 12px rgba(0,212,255,0.5);">—</div>
+          <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--gray);margin-top:4px;">Pa·s</div>
+        </div>
+      </div>
+
+      <div class="sim-status status-idle" id="sim-status">⬤ &nbsp; Esperando inicio...</div>
+    </main>
+  </div>
+</div>
+
+<script src="../js/nav.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/simulacion.js"></script>
+<script src="../js/arduino.js"></script>
+<script>
+  // ── Constantes fijas del sistema ──────────────────────────────────────────
+  const R_AGUJA  = 0.0005;        // radio aguja 0.5 mm → m
+  const L_AGUJA  = 0.038;         // longitud aguja 38 mm → m
+  const DELTA_P  = 10000;         // presión jeringa 10 000 Pa
+  const V_INY    = 1e-5;          // volumen inyectado 10 mL → m³
+  const A_GLICERINA = 2.414e-5;   // constante Arrhenius A
+  const B_GLICERINA = 247.8;      // constante Arrhenius B
+
+  // ── Estado ────────────────────────────────────────────────────────────────
+  let params = { temp: 25, time: 10, dist: 0, nu: null };
+  let currentTemp = 25;
+
+  // ── Cálculo de viscosidad (Hagen-Poiseuille + Arrhenius) ──────────────────
+  // μ(T) = [π·r⁴·ΔP·t / (8·L·Viny)] · e^(B/T)
+  // T debe estar en Kelvin
+  function calcViscosity(tempC, timeSec) {
+    const T  = tempC + 273.15;                         // °C → K
+    const Q  = V_INY / timeSec;                        // caudal m³/s
+    const mu_hp = (Math.PI * Math.pow(R_AGUJA, 4) * DELTA_P) / (8 * L_AGUJA * Q);
+    const mu    = mu_hp * Math.exp(B_GLICERINA / T);
+    return mu;
+  }
+
+  // ── Validación distancia ──────────────────────────────────────────────────
+  document.getElementById('p-dist').addEventListener('input', function() {
+    const warn = document.getElementById('dist-warn');
+    if (parseFloat(this.value) > 12) {
+      this.value = 12;
+      warn.style.display = 'block';
+      setTimeout(() => { warn.style.display = 'none'; }, 2500);
+    }
+  });
+
+  // ── Aplicar parámetros ────────────────────────────────────────────────────
+  function applyParams() {
+    params.temp = parseFloat(document.getElementById('p-temp').value) || 25;
+    params.time = parseFloat(document.getElementById('p-time').value) || 10;
+    params.dist = Math.min(parseFloat(document.getElementById('p-dist').value) || 0, 12);
+
+    // Forzar máximo 12 cm en el input por si acaso
+    document.getElementById('p-dist').value = params.dist;
+
+    // Calcular viscosidad automáticamente
+    params.nu = calcViscosity(params.temp, params.time);
+
+    // Mostrar en sidebar (formato científico legible)
+    document.getElementById('p-nu').value = params.nu.toExponential(4) + ' Pa·s';
+
+    currentTemp = params.temp;
+    updateTempDisplay(currentTemp);
+    updateNuLive(params.nu);
+
+    // Status
+    let msg = `⬤  Parámetros aplicados. μ = ${params.nu.toExponential(3)} Pa·s`;
+    if (params.dist > 0) {
+      msg = `📍 Distancia: ${params.dist} cm | μ = ${params.nu.toExponential(3)} Pa·s`;
+      setStatus('distance', msg);
+    } else {
+      setStatus('idle', msg);
+    }
+  }
+
+  // ── Iniciar ───────────────────────────────────────────────────────────────
+  function handleStart() {
+    // Calcular viscosidad si aún no se aplicaron parámetros
+    if (params.nu === null) applyParams();
+
+    document.getElementById('btn-start').disabled = true;
+    document.getElementById('btn-pause').disabled = false;
+    setStatus('running', '▶  Tiempo corriendo...');
+
+    sendArduino('START');
+
+    BurgersSimulator.start(function(elapsed) {
+      document.getElementById('chrono').textContent = formatTime(elapsed);
+      document.getElementById('chrono').className = 'readout-value running';
+
+      // Temperatura varía con el tiempo usando la viscosidad calculada como
+      // parámetro de disipación térmica (igual que antes, pero nu viene de la fórmula)
+      const nu = params.nu;
+      const T0 = params.temp;
+      currentTemp = T0 * Math.exp(-nu * elapsed * 0.5);
+      updateTempDisplay(parseFloat(currentTemp.toFixed(1)));
+
+      // Recalcular viscosidad en tiempo real con la temperatura actual
+      const nuLive = calcViscosity(currentTemp, params.time);
+      updateNuLive(nuLive);
+    });
+  }
+
+  // ── Pausar ────────────────────────────────────────────────────────────────
+  function handlePause() {
+    if (BurgersSimulator.isRunning()) {
+      BurgersSimulator.pause();
+      document.getElementById('btn-start').disabled = false;
+      sendArduino('PAUSE');
+      const tFinal = BurgersSimulator.getElapsed();
+      // Guardar resultado para la ventana Gráfica
+      const result = {
+        T0:     params.temp,
+        tFinal: parseFloat(tFinal.toFixed(3)),
+        dist:   params.dist,
+        nu:     params.nu
+      };
+      try { localStorage.setItem('burgers_sim_result', JSON.stringify(result)); } catch(e) {}
+      setStatus('paused', `⏸  Pausado en t = ${tFinal.toFixed(2)} s — datos guardados para Gráfica.`);
+    }
+  }
+
+  // ── Reiniciar ─────────────────────────────────────────────────────────────
+  function handleReset() {
+    BurgersSimulator.reset();
+    sendArduino('RESET');
+    document.getElementById('chrono').textContent = '00:00:00';
+    document.getElementById('chrono').className = 'readout-value';
+    document.getElementById('btn-start').disabled = false;
+    document.getElementById('btn-pause').disabled = true;
+    currentTemp = params.temp;
+    updateTempDisplay(currentTemp);
+    if (params.nu !== null) updateNuLive(params.nu);
+    setStatus('idle', '⬤  Reiniciado.');
+  }
+
+  // ── Helpers de UI ─────────────────────────────────────────────────────────
+  function updateTempDisplay(val) {
+    document.getElementById('temp-display').textContent = val + ' °C';
+    const pct = Math.min(Math.max(val / 100 * 80 + 5, 5), 95);
+    document.getElementById('thermo-fill').style.height = pct + '%';
+  }
+
+  function updateNuLive(nu) {
+    document.getElementById('nu-live').textContent = nu.toExponential(3);
+  }
+
+  function setStatus(type, msg) {
+    const el = document.getElementById('sim-status');
+    el.className = 'sim-status status-' + type;
+    el.textContent = msg;
+  }
+
+  // ── Arduino: conectar ─────────────────────────────────────────────────────
+  async function connectArduino() {
+    if (!('serial' in navigator)) {
+      setStatus('paused', '⚠ Web Serial no soportado. Usa Google Chrome.');
+      return;
+    }
+    await ArduinoSerial.connect(9600, function(raw) {
+      if (raw.startsWith('ACK:')) updateLedIndicators(raw.replace('ACK:', '').trim());
+    });
+    setBadge(true);
+  }
+
+  async function disconnectArduino() {
+    await ArduinoSerial.disconnect();
+    setBadge(false);
+    updateLedIndicators('RESET');
+  }
+
+  function sendArduino(cmd) {
+    if (window.ArduinoSerial && ArduinoSerial.isConnected && ArduinoSerial.isConnected()) {
+      ArduinoSerial.send(cmd);
+      updateLedIndicators(cmd);
+    }
+  }
+
+  function setBadge(connected) {
+    const badge = document.getElementById('ard-badge');
+    const text  = document.getElementById('ard-badge-text');
+    if (connected) {
+      badge.style.background   = 'rgba(126,255,158,0.1)';
+      badge.style.borderColor  = 'rgba(126,255,158,0.4)';
+      badge.style.color        = '#7eff9e';
+      text.textContent         = 'CONECTADO';
+    } else {
+      badge.style.background   = 'rgba(255,80,80,0.12)';
+      badge.style.borderColor  = 'rgba(255,80,80,0.35)';
+      badge.style.color        = '#ff8080';
+      text.textContent         = 'DESCONECTADO';
+    }
+  }
+
+  function updateLedIndicators(cmd) {
+    const indAzul    = document.getElementById('ind-azul');
+    const indRojo    = document.getElementById('ind-rojo');
+    const indAzulTxt = document.getElementById('ind-azul-txt');
+    const indRojoTxt = document.getElementById('ind-rojo-txt');
+    if (cmd === 'START') {
+      indAzul.style.borderColor = 'rgba(0,212,255,0.7)';
+      indAzul.style.background  = 'rgba(0,212,255,0.12)';
+      indAzulTxt.style.color    = 'var(--cyan)';
+      indAzulTxt.textContent    = 'ON';
+      indRojo.style.borderColor = 'rgba(255,80,80,0.15)';
+      indRojo.style.background  = 'rgba(0,0,0,0.3)';
+      indRojoTxt.style.color    = 'var(--gray)';
+      indRojoTxt.textContent    = 'OFF';
+    } else if (cmd === 'PAUSE') {
+      indRojo.style.borderColor = 'rgba(255,80,80,0.7)';
+      indRojo.style.background  = 'rgba(255,80,80,0.1)';
+      indRojoTxt.style.color    = '#ff8080';
+      indRojoTxt.textContent    = 'ON';
+      indAzul.style.borderColor = 'rgba(0,212,255,0.15)';
+      indAzul.style.background  = 'rgba(0,0,0,0.3)';
+      indAzulTxt.style.color    = 'var(--gray)';
+      indAzulTxt.textContent    = 'OFF';
+    } else {
+      indAzul.style.borderColor = 'rgba(0,212,255,0.15)';
+      indAzul.style.background  = 'rgba(0,0,0,0.3)';
+      indAzulTxt.style.color    = 'var(--gray)';
+      indAzulTxt.textContent    = 'OFF';
+      indRojo.style.borderColor = 'rgba(255,80,80,0.15)';
+      indRojo.style.background  = 'rgba(0,0,0,0.3)';
+      indRojoTxt.style.color    = 'var(--gray)';
+      indRojoTxt.textContent    = 'OFF';
+    }
+  }
+</script>
+</body>
+</html>

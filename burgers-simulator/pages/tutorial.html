@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Burgers — Tutorial</title>
+  <link rel="stylesheet" href="../style/main.css"/>
+  <link rel="stylesheet" href="../style/nav.css"/>
+  <link rel="stylesheet" href="../style/ventana3.css"/>
+</head>
+<body>
+<div class="page-wrap">
+  <div id="navbar-placeholder" data-page="tutorial" data-depth="1"></div>
+
+  <div class="tutorial-wrap">
+    <!-- Sidebar -->
+    <aside class="tutorial-sidebar">
+      <div class="sidebar-title">Contenido</div>
+      <ul class="sidebar-nav">
+        <li><a href="#" class="active" data-sec="intro">
+          <span class="step-num">1</span> Introducción
+        </a></li>
+        <li><a href="#" data-sec="params">
+          <span class="step-num">2</span> Parámetros
+        </a></li>
+        <li><a href="#" data-sec="sim">
+          <span class="step-num">3</span> Simulación
+        </a></li>
+        <li><a href="#" data-sec="grafica">
+          <span class="step-num">4</span> Gráfica
+        </a></li>
+        <li><a href="#" data-sec="resultados">
+          <span class="step-num">5</span> Resultados
+        </a></li>
+        <li><a href="#" data-sec="consejos">
+          <span class="step-num">6</span> Consejos
+        </a></li>
+      </ul>
+    </aside>
+
+    <!-- Content -->
+    <main class="tutorial-content">
+
+      <!-- 1. Intro -->
+      <section class="tutorial-section active" id="sec-intro">
+        <h1><span>1.</span> Introducción</h1>
+        <p>En este tutorial aprenderás a usar el simulador de la <strong style="color:var(--cyan)">Ecuación de Burgers</strong>.</p>
+        <p>Sigue los pasos del menú lateral para comprender cada sección.</p>
+        <div class="tutorial-equation">∂u/∂t + u · ∂u/∂x = ν · ∂²u/∂x²</div>
+        <p>La ecuación de Burgers es una ecuación diferencial parcial no lineal fundamental en mecánica de fluidos computacional. Modela fenómenos como ondas de choque, transporte con difusión y turbulencia simplificada.</p>
+        <div class="tut-info-box">
+          <strong>💡 TIP:</strong> La ecuación combina un término advectivo no lineal (u·∂u/∂x) con un término difusivo (ν·∂²u/∂x²). El parámetro ν controla la viscosidad cinemática.
+        </div>
+        <canvas class="tutorial-mini-chart" id="intro-chart"></canvas>
+        <div class="tutorial-footer">
+          <button class="btn-primary" onclick="goNext()">SIGUIENTE →</button>
+        </div>
+      </section>
+
+      <!-- 2. Params -->
+      <section class="tutorial-section" id="sec-params">
+        <h1><span>2.</span> Parámetros</h1>
+        <p>El simulador acepta los siguientes parámetros de entrada:</p>
+        <div class="tut-info-box">
+          <strong>Temperatura inicial (°C)</strong><br>
+          Valor inicial de temperatura en el dominio. Rango recomendado: 10–100°C.
+        </div>
+        <div class="tut-info-box">
+          <strong>Tiempo inicial (s)</strong><br>
+          Instante de inicio de la simulación. Normalmente 0.
+        </div>
+        <div class="tut-info-box">
+          <strong>Distancia (m)</strong><br>
+          Longitud del dominio espacial. Define la resolución de la malla numérica.
+        </div>
+        <p>Los parámetros se ingresan en el panel lateral de la ventana de simulación y se aplican pulsando <code>APLICAR</code>.</p>
+        <div class="tutorial-footer">
+          <button class="btn-primary" onclick="goNext()">SIGUIENTE →</button>
+        </div>
+      </section>
+
+      <!-- 3. Sim -->
+      <section class="tutorial-section" id="sec-sim">
+        <h1><span>3.</span> Simulación</h1>
+        <p>Una vez configurados los parámetros, usa los controles de tiempo:</p>
+        <div class="tut-info-box"><strong>▶ INICIAR</strong> — Inicia o reanuda la simulación y el cronómetro.</div>
+        <div class="tut-info-box"><strong>⏸ PAUSAR</strong> — Congela el tiempo sin perder el estado actual.</div>
+        <div class="tut-info-box"><strong>↺ REINICIAR</strong> — Vuelve a t=0 con los parámetros originales.</div>
+        <p>El cronómetro muestra el tiempo transcurrido en formato <code>HH:MM:SS</code>. La temperatura actual se actualiza dinámicamente calculando el máximo de la solución numérica.</p>
+        <div class="tutorial-footer">
+          <button class="btn-primary" onclick="goNext()">SIGUIENTE →</button>
+        </div>
+      </section>
+
+      <!-- 4. Grafica -->
+      <section class="tutorial-section" id="sec-grafica">
+        <h1><span>4.</span> Gráfica</h1>
+        <p>La ventana de gráfica muestra la solución numérica de la ecuación de Burgers a lo largo del tiempo.</p>
+        <p>Puedes configurar:</p>
+        <div class="tut-info-box"><strong>Variable:</strong> Temperatura vs Tiempo o Perfil espacial.</div>
+        <div class="tut-info-box"><strong>Mostrar leyenda:</strong> Toggle de la leyenda del gráfico.</div>
+        <div class="tut-info-box"><strong>Líneas suaves:</strong> Interpolación cúbica de la curva.</div>
+        <p>Pulsa <code>ACTUALIZAR</code> para regenerar la gráfica con los datos más recientes.</p>
+        <div class="tutorial-footer">
+          <button class="btn-primary" onclick="goNext()">SIGUIENTE →</button>
+        </div>
+      </section>
+
+      <!-- 5. Resultados -->
+      <section class="tutorial-section" id="sec-resultados">
+        <h1><span>5.</span> Resultados</h1>
+        <p>Los resultados de la simulación incluyen:</p>
+        <pre><code>t=0.00s  u_max=25.00°C  u_mean=8.32°C
+t=0.50s  u_max=22.17°C  u_mean=7.98°C
+t=1.00s  u_max=18.54°C  u_mean=7.21°C
+t=2.00s  u_max=12.30°C  u_mean=5.88°C</code></pre>
+        <p>La difusión numérica reduce gradualmente el máximo de la solución, mientras que la advección no lineal desplaza el frente de onda.</p>
+        <div class="tutorial-footer">
+          <button class="btn-primary" onclick="goNext()">SIGUIENTE →</button>
+        </div>
+      </section>
+
+      <!-- 6. Consejos -->
+      <section class="tutorial-section" id="sec-consejos">
+        <h1><span>6.</span> Consejos</h1>
+        <div class="tut-info-box"><strong>⚠ Estabilidad CFL:</strong> Para mantener estabilidad numérica, asegúrate que dt ≤ dx / u_max.</div>
+        <div class="tut-info-box"><strong>🔧 Viscosidad:</strong> Valores altos de ν (>0.1) producen soluciones más suaves. Valores bajos generan frentes de choque.</div>
+        <div class="tut-info-box"><strong>📡 Arduino:</strong> Conecta tu sensor real en la ventana Arduino para reemplazar los valores simulados con datos físicos.</div>
+        <div class="tut-info-box"><strong>📈 Exportar:</strong> Click derecho en la gráfica → Guardar imagen para exportar resultados.</div>
+        <div class="tutorial-footer">
+          <a href="simulacion.html" class="btn-primary">IR A SIMULACIÓN →</a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="../js/nav.js"></script>
+<script src="../js/main.js"></script>
+<script>
+  const sections = ['intro','params','sim','grafica','resultados','consejos'];
+  let current = 0;
+
+  function showSection(idx){
+    document.querySelectorAll('.tutorial-section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.sidebar-nav a').forEach(a=>a.classList.remove('active'));
+    document.getElementById('sec-'+sections[idx]).classList.add('active');
+    document.querySelector(`[data-sec="${sections[idx]}"]`).classList.add('active');
+    current = idx;
+  }
+
+  function goNext(){
+    if(current < sections.length-1) showSection(current+1);
+  }
+
+  document.querySelectorAll('.sidebar-nav a').forEach((a,i)=>{
+    a.addEventListener('click',e=>{ e.preventDefault(); showSection(i); });
+  });
+
+  // Mini chart intro
+  (function(){
+    const c = document.getElementById('intro-chart');
+    if(!c) return;
+    const ctx = c.getContext('2d');
+    const w=c.width=c.offsetWidth, h=c.height=c.offsetHeight;
+    ctx.clearRect(0,0,w,h);
+    const pts1=[], pts2=[];
+    for(let i=0;i<=80;i++){
+      const x=i/80, u=25*Math.exp(-(x-0.3)**2/0.01);
+      pts1.push({x:x*w, y:h-10-u*(h-20)/30});
+    }
+    for(let i=0;i<=80;i++){
+      const x=i/80, u=25*Math.exp(-(x-0.55)**2/0.025)*0.6;
+      pts2.push({x:x*w, y:h-10-u*(h-20)/30});
+    }
+    function drawLine(pts, color){
+      ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2;
+      pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+      ctx.stroke();
+    }
+    drawLine(pts1,'#00d4ff'); drawLine(pts2,'#f47920');
+  })();
+</script>
+</body>
+</html>

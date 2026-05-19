@@ -1,0 +1,117 @@
+/* ── Ventana 1: Inicio ── */
+.inicio-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 40px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.inicio-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: float-particle linear infinite;
+  opacity: 0;
+}
+
+@keyframes float-particle {
+  0%   { opacity: 0; transform: translateY(100vh) scale(0); }
+  10%  { opacity: 0.6; }
+  90%  { opacity: 0.4; }
+  100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+}
+
+.inicio-equation {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  color: var(--cyan);
+  letter-spacing: 0.05em;
+  margin-bottom: 20px;
+  text-shadow: var(--neon-cyan);
+  animation: fadeInUp 0.7s ease both;
+}
+
+.inicio-logo-wrap {
+  margin-bottom: 28px;
+  animation: fadeInUp 0.7s 0.1s ease both;
+}
+
+.inicio-logo-img {
+  width: min(420px, 85vw);
+  filter: drop-shadow(0 0 20px rgba(244,121,32,0.5));
+  transition: filter 0.3s;
+}
+.inicio-logo-img:hover {
+  filter: drop-shadow(0 0 40px rgba(244,121,32,0.8));
+}
+
+.inicio-tagline {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  animation: fadeInUp 0.7s 0.2s ease both;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+.inicio-tagline span { color: var(--orange); font-weight: 700; }
+.tagline-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+
+.inicio-binary {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: rgba(0,212,255,0.4);
+  letter-spacing: 0.3em;
+  margin-bottom: 48px;
+  animation: fadeInUp 0.7s 0.25s ease both;
+}
+.inicio-binary .nu { color: var(--orange); opacity: 0.8; }
+
+.inicio-btn-wrap {
+  animation: fadeInUp 0.7s 0.35s ease both;
+}
+
+.inicio-btn {
+  font-size: 1rem;
+  padding: 18px 56px;
+  letter-spacing: 0.2em;
+}
+
+/* Wave decoration */
+.inicio-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+/* Equation mini-graph */
+.inicio-mini-graphs {
+  position: absolute;
+  top: 30px;
+  display: flex;
+  gap: 60px;
+  align-items: flex-end;
+  opacity: 0.15;
+  pointer-events: none;
+}

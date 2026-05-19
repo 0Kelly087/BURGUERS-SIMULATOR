@@ -1,0 +1,99 @@
+/* ── Shared Navbar ── */
+.navbar {
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  height: 64px;
+  background: rgba(10,22,40,0.95);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  gap: 0;
+}
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  margin-right: 40px;
+  flex-shrink: 0;
+}
+
+.navbar-logo-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.navbar-logo-text {
+  font-family: var(--font-title);
+  font-size: 1.1rem;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  color: var(--white);
+}
+.navbar-logo-text span { color: var(--orange); }
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  flex: 1;
+}
+
+.navbar-links a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 18px;
+  text-decoration: none;
+  color: var(--gray);
+  font-family: var(--font-title);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+.navbar-links a svg { width: 20px; height: 20px; stroke-width: 1.8; }
+.navbar-links a:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+.navbar-links a.active {
+  color: var(--orange);
+  text-shadow: 0 0 8px var(--orange);
+}
+.navbar-links a.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 2px;
+  background: var(--orange);
+  box-shadow: 0 0 8px var(--orange);
+  border-radius: 2px;
+}
+
+/* Back button */
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gray);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: all 0.2s;
+  margin-right: 20px;
+  flex-shrink: 0;
+}
+.btn-back:hover { color: var(--cyan); background: rgba(0,212,255,0.08); }
+.btn-back svg { width: 16px; height: 16px; }

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Burgers — Arduino Serial</title>
+  <link rel="stylesheet" href="../style/main.css"/>
+  <link rel="stylesheet" href="../style/nav.css"/>
+  <link rel="stylesheet" href="../style/ventana9.css"/>
+</head>
+<body>
+<div class="page-wrap">
+  <div id="navbar-placeholder" data-page="arduino" data-depth="1"></div>
+
+  <div class="arduino-wrap">
+    <div class="arduino-header">
+      <h1>Arduino <span>Serial</span></h1>
+      <div class="arduino-status-badge badge-disconnected" id="serial-badge">
+        <span class="badge-dot"></span>
+        <span class="badge-text">DESCONECTADO</span>
+      </div>
+    </div>
+
+    <div class="arduino-grid">
+      <!-- Connection card -->
+      <div class="arduino-card anim-fadeInUp anim-delay-1">
+        <div class="arduino-card-title">Conexión Puerto Serial</div>
+        <div class="arduino-connect-row">
+          <div class="param-field">
+            <label>Baud Rate</label>
+            <select id="baud-rate">
+              <option>9600</option>
+              <option>115200</option>
+              <option>57600</option>
+              <option>38400</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="handleConnect()" style="padding:10px 18px;font-size:.75rem;">
+            CONECTAR
+          </button>
+        </div>
+        <div style="margin-top:16px">
+          <button class="btn-secondary" onclick="handleDisconnect()" style="font-size:.72rem;padding:9px 16px;">
+            DESCONECTAR
+          </button>
+        </div>
+
+        <div style="margin-top:24px">
+          <div class="arduino-card-title">Datos en Vivo</div>
+          <div class="arduino-data-grid">
+            <div class="arduino-data-card">
+              <div class="arduino-data-val" id="live-temp">—</div>
+              <div class="arduino-data-lbl">Temperatura (°C)</div>
+            </div>
+            <div class="arduino-data-card">
+              <div class="arduino-data-val" id="live-dist">—</div>
+              <div class="arduino-data-lbl">Distancia (m)</div>
+            </div>
+            <div class="arduino-data-card">
+              <div class="arduino-data-val" id="live-volt">—</div>
+              <div class="arduino-data-lbl">Voltaje (V)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado LEDs -->
+        <div style="margin-top:20px;">
+          <div class="arduino-card-title" style="margin-bottom:12px;">Estado LEDs</div>
+          <div style="display:flex;gap:14px;">
+            <div id="led-azul-card" style="flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(0,212,255,0.15);border-radius:8px;padding:14px;text-align:center;transition:all 0.4s;">
+              <div style="font-size:1.5rem;margin-bottom:4px;">🔵</div>
+              <div style="font-family:var(--font-title);font-size:0.6rem;letter-spacing:0.12em;color:var(--gray);">AZUL — START</div>
+              <div id="led-azul-status" style="font-family:var(--font-mono);font-size:0.65rem;color:var(--gray);margin-top:4px;">APAGADO</div>
+            </div>
+            <div id="led-rojo-card" style="flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(255,80,80,0.15);border-radius:8px;padding:14px;text-align:center;transition:all 0.4s;">
+              <div style="font-size:1.5rem;margin-bottom:4px;">🔴</div>
+              <div style="font-family:var(--font-title);font-size:0.6rem;letter-spacing:0.12em;color:var(--gray);">ROJO — PAUSE</div>
+              <div id="led-rojo-status" style="font-family:var(--font-mono);font-size:0.65rem;color:var(--gray);margin-top:4px;">APAGADO</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monitor card -->
+      <div class="arduino-card anim-fadeInUp anim-delay-2">
+        <div class="arduino-card-title">Monitor Serial</div>
+        <div class="serial-monitor" id="serial-monitor">
+          <div class="serial-line type-ok"><span class="serial-timestamp">00:00:00</span>Monitor serial iniciado. Conecta tu Arduino.</div>
+          <div class="serial-line"><span class="serial-timestamp">00:00:01</span>Esperando conexión...</div>
+        </div>
+        <div class="arduino-send-row">
+          <input type="text" id="serial-input" placeholder="Escribe un comando..." onkeydown="if(event.key==='Enter')sendCommand()"/>
+          <button class="btn-primary" onclick="sendCommand()" style="padding:10px 18px;font-size:.75rem;white-space:nowrap;">
+            ENVIAR
+          </button>
+        </div>
+      </div>
+
+      <!-- Config card -->
+      <div class="arduino-card anim-fadeInUp anim-delay-3" style="grid-column:1/-1">
+        <div class="arduino-card-title">Código Arduino — burgers_leds.ino</div>
+        <div style="background:rgba(0,0,0,0.4);border-radius:8px;padding:16px;overflow-x:auto">
+          <pre style="font-family:var(--font-mono);font-size:.76rem;color:#a8d8f0;line-height:1.8"><span style="color:#546e7a">// burgers_leds.ino — Descarga el .ino desde la ventana Arduino</span>
+<span style="color:#546e7a">// PIN 9 → LED AZUL (START)   PIN 7 → LED ROJO (PAUSE)</span>
+
+<span style="color:#c792ea">const int</span> PIN_LED_AZUL = <span style="color:#f47920">9</span>;
+<span style="color:#c792ea">const int</span> PIN_LED_ROJO = <span style="color:#f47920">7</span>;
+
+<span style="color:#c792ea">void</span> <span style="color:#82aaff">setup</span>() {
+  Serial.begin(<span style="color:#f47920">9600</span>);
+  pinMode(PIN_LED_AZUL, OUTPUT);
+  pinMode(PIN_LED_ROJO, OUTPUT);
+  Serial.println(<span style="color:#7eff9e">"READY"</span>);
+}
+
+<span style="color:#c792ea">void</span> <span style="color:#82aaff">loop</span>() {
+  <span style="color:#c792ea">if</span> (Serial.available()) {
+    String cmd = Serial.readStringUntil(<span style="color:#7eff9e">'\n'</span>);
+    cmd.trim(); cmd.toUpperCase();
+    <span style="color:#c792ea">if</span>      (cmd == <span style="color:#7eff9e">"START"</span>) { digitalWrite(PIN_LED_ROJO,LOW);  digitalWrite(PIN_LED_AZUL,HIGH); Serial.println(<span style="color:#7eff9e">"ACK:START"</span>); }
+    <span style="color:#c792ea">else if</span> (cmd == <span style="color:#7eff9e">"PAUSE"</span>) { digitalWrite(PIN_LED_AZUL,LOW);  digitalWrite(PIN_LED_ROJO,HIGH); Serial.println(<span style="color:#7eff9e">"ACK:PAUSE"</span>); }
+    <span style="color:#c792ea">else if</span> (cmd == <span style="color:#7eff9e">"RESET"</span>) { digitalWrite(PIN_LED_AZUL,LOW);  digitalWrite(PIN_LED_ROJO,LOW);  Serial.println(<span style="color:#7eff9e">"ACK:RESET"</span>); }
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/nav.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/arduino.js"></script>
+<script>
+  // ── Actualiza las tarjetas visuales de LED ──
+  function updateLedUI(cmd) {
+    const azulCard   = document.getElementById('led-azul-card');
+    const rojoCard   = document.getElementById('led-rojo-card');
+    const azulStatus = document.getElementById('led-azul-status');
+    const rojoStatus = document.getElementById('led-rojo-status');
+    if (cmd === 'START') {
+      azulCard.style.borderColor  = 'rgba(0,212,255,0.7)';
+      azulCard.style.background   = 'rgba(0,212,255,0.12)';
+      azulCard.style.boxShadow    = '0 0 14px rgba(0,212,255,0.3)';
+      azulStatus.style.color      = 'var(--cyan)';
+      azulStatus.textContent      = 'ENCENDIDO';
+      rojoCard.style.borderColor  = 'rgba(255,80,80,0.15)';
+      rojoCard.style.background   = 'rgba(0,0,0,0.3)';
+      rojoCard.style.boxShadow    = 'none';
+      rojoStatus.style.color      = 'var(--gray)';
+      rojoStatus.textContent      = 'APAGADO';
+    } else if (cmd === 'PAUSE') {
+      rojoCard.style.borderColor  = 'rgba(255,80,80,0.7)';
+      rojoCard.style.background   = 'rgba(255,80,80,0.1)';
+      rojoCard.style.boxShadow    = '0 0 14px rgba(255,80,80,0.3)';
+      rojoStatus.style.color      = '#ff8080';
+      rojoStatus.textContent      = 'ENCENDIDO';
+      azulCard.style.borderColor  = 'rgba(0,212,255,0.15)';
+      azulCard.style.background   = 'rgba(0,0,0,0.3)';
+      azulCard.style.boxShadow    = 'none';
+      azulStatus.style.color      = 'var(--gray)';
+      azulStatus.textContent      = 'APAGADO';
+    } else if (cmd === 'RESET') {
+      [azulCard, rojoCard].forEach(c => { c.style.borderColor='rgba(255,255,255,0.1)'; c.style.background='rgba(0,0,0,0.3)'; c.style.boxShadow='none'; });
+      [azulStatus, rojoStatus].forEach(s => { s.style.color='var(--gray)'; s.textContent='APAGADO'; });
+    }
+  }
+
+  async function handleConnect(){
+    const baud = parseInt(document.getElementById('baud-rate').value);
+    await ArduinoSerial.connect(baud, function(raw){
+      // Parsear ACK de LEDs
+      if (raw.startsWith('ACK:')) {
+        const cmd = raw.replace('ACK:', '').trim();
+        updateLedUI(cmd);
+      }
+      const data = ArduinoSerial.parseArduinoData(raw);
+      if(data.T !== undefined) document.getElementById('live-temp').textContent = data.T.toFixed(1);
+      if(data.D !== undefined) document.getElementById('live-dist').textContent = data.D.toFixed(2);
+      if(data.V !== undefined) document.getElementById('live-volt').textContent = data.V.toFixed(2);
+    });
+  }
+
+  async function handleDisconnect(){
+    await ArduinoSerial.disconnect();
+    ['live-temp','live-dist','live-volt'].forEach(id=>document.getElementById(id).textContent='—');
+    updateLedUI('RESET');
+  }
+
+  async function sendCommand(){
+    const input = document.getElementById('serial-input');
+    if(!input.value.trim()) return;
+    await ArduinoSerial.send(input.value);
+    input.value='';
+  }
+</script>
+</body>
+</html>

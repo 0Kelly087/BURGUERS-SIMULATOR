@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Burgers — Gráfica</title>
+  <link rel="stylesheet" href="../style/main.css"/>
+  <link rel="stylesheet" href="../style/nav.css"/>
+  <link rel="stylesheet" href="../style/ventana7.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    /* ── Panel resumen ── */
+    .summary-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+    .summary-card {
+      background: rgba(15,32,68,0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .summary-card-label {
+      font-family: var(--font-title);
+      font-size: 0.55rem;
+      letter-spacing: 0.18em;
+      color: var(--gray);
+      text-transform: uppercase;
+    }
+    .summary-card-value {
+      font-family: var(--font-title);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .summary-card-value.accent-orange { color: var(--orange); text-shadow: 0 0 8px rgba(244,121,32,0.5); }
+    .summary-card-value.accent-cyan   { color: var(--cyan);   text-shadow: 0 0 8px rgba(0,212,255,0.5); }
+    .summary-card-value.accent-green  { color: #7eff9e;       text-shadow: 0 0 8px rgba(126,255,158,0.4); }
+    .summary-card-sub {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--gray);
+    }
+
+    /* ── Análisis texto ── */
+    .analysis-box {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--gray);
+      line-height: 1.8;
+    }
+    .analysis-box strong { color: var(--cyan); font-weight: 400; }
+    .analysis-box .highlight { color: var(--orange); }
+
+    /* ── Tabs de gráfica ── */
+    .chart-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: -1px;
+    }
+    .chart-tab {
+      font-family: var(--font-title);
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      background: rgba(10,22,40,0.6);
+      color: var(--gray);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chart-tab.active {
+      background: rgba(15,32,68,0.95);
+      color: var(--orange);
+      border-color: rgba(244,121,32,0.4);
+    }
+    .chart-tab:hover:not(.active) { color: var(--white); }
+
+    /* ── No data state ── */
+    .no-data-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 300px;
+      gap: 14px;
+      color: var(--gray);
+    }
+    .no-data-icon {
+      font-size: 2.5rem;
+      opacity: 0.4;
+    }
+    .no-data-text {
+      font-family: var(--font-title);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .no-data-sub {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-align: center;
+      max-width: 260px;
+      line-height: 1.6;
+    }
+    .go-sim-btn {
+      font-family: var(--font-title);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      padding: 10px 22px;
+      background: transparent;
+      border: 1px solid rgba(244,121,32,0.5);
+      border-radius: 6px;
+      color: var(--orange);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 4px;
+    }
+    .go-sim-btn:hover { background: rgba(244,121,32,0.1); box-shadow: 0 0 12px rgba(244,121,32,0.3); }
+
+    /* ── Sidebar info ── */
+    .sim-data-info {
+      background: rgba(0,212,255,0.05);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--gray);
+      line-height: 1.9;
+    }
+    .sim-data-info span { color: var(--cyan); }
+
+    .chart-tabs-and-container { display: flex; flex-direction: column; flex: 1; }
+    .chart-container { border-radius: 0 12px 12px 12px; }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+  <div id="navbar-placeholder" data-page="grafica" data-depth="1"></div>
+
+  <div class="grafica-wrap">
+    <!-- ── Sidebar ── -->
+    <aside class="grafica-sidebar">
+      <div class="sim-section-title">Datos de simulación</div>
+
+      <!-- Muestra los datos leídos de localStorage -->
+      <div class="sim-data-info" id="sidebar-data-info">
+        <span>T₀</span> — °C<br/>
+        <span>t final</span> — s<br/>
+        <span>Distancia</span> — cm<br/>
+        <span>μ</span> — Pa·s
+      </div>
+
+      <div class="sim-section-title" style="margin-top:8px;">Configuración</div>
+      <div class="grafica-config-group">
+        <label class="checkbox-row">
+          <input type="checkbox" id="show-legend" checked/>
+          Mostrar leyenda
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="smooth-lines" checked/>
+          Líneas suaves
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="show-analysis" checked/>
+          Mostrar análisis
+        </label>
+      </div>
+
+      <button class="btn-primary grafica-update-btn" onclick="renderAll()">ACTUALIZAR</button>
+      <button class="grafica-update-btn" style="background:transparent;border:1px solid var(--border);color:var(--gray);border-radius:6px;padding:10px;font-family:var(--font-title);font-size:0.6rem;letter-spacing:0.1em;cursor:pointer;margin-top:-8px;" onclick="clearData()">LIMPIAR DATOS</button>
+    </aside>
+
+    <!-- ── Main ── -->
+    <main class="grafica-main">
+
+      <!-- Panel resumen (se llena con JS) -->
+      <div class="summary-panel" id="summary-panel">
+        <!-- se inyecta dinámicamente -->
+      </div>
+
+      <!-- Tabs + Gráfica -->
+      <div class="chart-tabs-and-container">
+        <div class="chart-tabs">
+          <button class="chart-tab active" id="tab-temp"   onclick="switchTab('temp')">TEMP VS TIEMPO</button>
+          <button class="chart-tab"        id="tab-nu"     onclick="switchTab('nu')">VISCOSIDAD μ(T)</button>
+          <button class="chart-tab"        id="tab-burgers" onclick="switchTab('burgers')">PERFIL BURGERS</button>
+        </div>
+        <div class="chart-container" id="chart-container">
+          <canvas id="burgersChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Análisis -->
+      <div class="analysis-box" id="analysis-box" style="display:none;">
+        <!-- se llena dinámicamente -->
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="../js/nav.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/simulacion.js"></script>
+<script src="../js/grafica.js"></script>
+<script>
+// ══════════════════════════════════════════════════════════
+//  CONSTANTES (igual que simulacion.html)
+// ══════════════════════════════════════════════════════════
+const R_AGUJA  = 0.0005;
+const L_AGUJA  = 0.038;
+const DELTA_P  = 10000;
+const V_INY    = 1e-5;
+const B_GLICERINA = 247.8;
+
+function calcViscosity(tempC, timeSec) {
+  if (!timeSec || timeSec <= 0) return null;
+  const T  = tempC + 273.15;
+  const Q  = V_INY / timeSec;
+  const mu_hp = (Math.PI * Math.pow(R_AGUJA, 4) * DELTA_P) / (8 * L_AGUJA * Q);
+  return mu_hp * Math.exp(B_GLICERINA / T);
+}
+
+// ══════════════════════════════════════════════════════════
+//  ESTADO
+// ══════════════════════════════════════════════════════════
+let simData = null;   // datos leídos de localStorage
+let myChart = null;
+let activeTab = 'temp';
+
+// ── Chart.js opciones base ─────────────────────────────────
+const BASE_OPTS = {
+  responsive: true, maintainAspectRatio: false,
+  animation: { duration: 500 },
+  plugins: {
+    legend: { labels: { color: '#8fa3c4', font: { family: "'Share Tech Mono'", size: 11 }, boxWidth: 14 } },
+    tooltip: {
+      backgroundColor: 'rgba(10,22,40,0.95)',
+      borderColor: 'rgba(0,212,255,0.3)', borderWidth: 1,
+      titleColor: '#00d4ff', bodyColor: '#f0f4ff',
+      titleFont: { family: "'Orbitron'", size: 10 }
+    }
+  },
+  scales: {
+    x: { ticks: { color: '#8fa3c4', font: { family: "'Share Tech Mono'", size: 10 } }, grid: { color: 'rgba(0,212,255,0.06)' } },
+    y: { ticks: { color: '#8fa3c4', font: { family: "'Share Tech Mono'", size: 10 } }, grid: { color: 'rgba(0,212,255,0.06)' } }
+  }
+};
+
+// ══════════════════════════════════════════════════════════
+//  LEER / GUARDAR datos de simulación
+// ══════════════════════════════════════════════════════════
+function loadSimData() {
+  try {
+    const raw = localStorage.getItem('burgers_sim_result');
+    if (raw) simData = JSON.parse(raw);
+  } catch(e) { simData = null; }
+}
+
+function clearData() {
+  localStorage.removeItem('burgers_sim_result');
+  simData = null;
+  renderAll();
+}
+
+// ══════════════════════════════════════════════════════════
+//  GENERAR SERIES A PARTIR DE LOS PARÁMETROS
+// ══════════════════════════════════════════════════════════
+function generateSeries(T0, tFinal, nu) {
+  const steps   = 200;
+  const dt      = tFinal / steps;
+  const N       = 80;
+  const dx      = 1 / (N - 1);
+
+  // Serie tiempo (cronómetro real)
+  const timeLabels = [];
+  const tempSeries = [];
+  const nuSeries   = [];
+
+  for (let i = 0; i <= steps; i += 10) {
+    const t = i * dt;
+    const temp = T0 * Math.exp(-nu * t * 0.5);
+    const nuT  = calcViscosity(temp, tFinal);
+    timeLabels.push(t.toFixed(1));
+    tempSeries.push(parseFloat(temp.toFixed(3)));
+    nuSeries.push(nuT ? parseFloat(nuT.toExponential(4)) : null);
+  }
+
+  // Perfil Burgers
+  const u0  = BurgersSimulator.initialCondition(N, 0.3, 0.08, T0);
+  const res = BurgersSimulator.solve(u0, nu, dx, dt, steps);
+  const xLabels = Array.from({ length: N }, (_, i) => (i * dx).toFixed(2));
+
+  return { timeLabels, tempSeries, nuSeries, xLabels, u0, finalProfile: res.final };
+}
+
+// ══════════════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════════════
+function switchTab(tab) {
+  activeTab = tab;
+  ['temp','nu','burgers'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+  drawChart();
+}
+
+// ══════════════════════════════════════════════════════════
+//  DIBUJAR GRÁFICA
+// ══════════════════════════════════════════════════════════
+function drawChart() {
+  if (!simData) return;
+
+  const { T0, tFinal, nu } = simData;
+  const smooth = document.getElementById('smooth-lines').checked;
+  const showLeg = document.getElementById('show-legend').checked;
+  const series = generateSeries(T0, tFinal, nu);
+
+  if (myChart) { myChart.destroy(); myChart = null; }
+  const ctx = document.getElementById('burgersChart').getContext('2d');
+
+  const opts = JSON.parse(JSON.stringify(BASE_OPTS));
+  opts.plugins.legend.display = showLeg;
+
+  let data;
+
+  if (activeTab === 'temp') {
+    opts.scales.x.title = { display: true, text: 'Tiempo (s)', color: '#8fa3c4', font: { size: 10 } };
+    opts.scales.y.title = { display: true, text: 'Temperatura (°C)', color: '#8fa3c4', font: { size: 10 } };
+    data = {
+      labels: series.timeLabels,
+      datasets: [
+        {
+          label: 'T(t) — Temperatura',
+          data: series.tempSeries,
+          borderColor: '#f47920',
+          backgroundColor: 'rgba(244,121,32,0.08)',
+          borderWidth: 2.5, pointRadius: 2, tension: smooth ? 0.4 : 0.1, fill: true
+        },
+        {
+          label: 'T₀ — Temperatura inicial',
+          data: series.timeLabels.map(() => T0),
+          borderColor: 'rgba(0,212,255,0.35)',
+          borderWidth: 1, borderDash: [6, 4], pointRadius: 0,
+          fill: false, label: `T₀ = ${T0} °C`
+        }
+      ]
+    };
+  } else if (activeTab === 'nu') {
+    opts.scales.x.title = { display: true, text: 'Tiempo (s)', color: '#8fa3c4', font: { size: 10 } };
+    opts.scales.y.title = { display: true, text: 'μ (Pa·s)', color: '#8fa3c4', font: { size: 10 } };
+    data = {
+      labels: series.timeLabels,
+      datasets: [
+        {
+          label: 'μ(T) — Viscosidad dinámica',
+          data: series.nuSeries,
+          borderColor: '#00d4ff',
+          backgroundColor: 'rgba(0,212,255,0.07)',
+          borderWidth: 2.5, pointRadius: 2, tension: smooth ? 0.4 : 0.1, fill: true
+        }
+      ]
+    };
+  } else {
+    opts.scales.x.title = { display: true, text: 'Posición x (adim.)', color: '#8fa3c4', font: { size: 10 } };
+    opts.scales.y.title = { display: true, text: 'u(x, t)', color: '#8fa3c4', font: { size: 10 } };
+    data = {
+      labels: series.xLabels,
+      datasets: [
+        {
+          label: 'u(x, t₀) — Perfil inicial',
+          data: series.u0,
+          borderColor: 'rgba(0,212,255,0.7)',
+          borderWidth: 1.5, borderDash: [5, 4], pointRadius: 0,
+          tension: smooth ? 0.4 : 0.1, fill: false
+        },
+        {
+          label: `u(x, t=${tFinal.toFixed(1)}s) — Perfil final`,
+          data: series.finalProfile,
+          borderColor: '#f47920',
+          backgroundColor: 'rgba(244,121,32,0.07)',
+          borderWidth: 2.5, pointRadius: 0,
+          tension: smooth ? 0.4 : 0.1, fill: true
+        }
+      ]
+    };
+  }
+
+  myChart = new Chart(ctx, { type: 'line', data, options: opts });
+}
+
+// ══════════════════════════════════════════════════════════
+//  PANEL RESUMEN
+// ══════════════════════════════════════════════════════════
+function renderSummary() {
+  const panel = document.getElementById('summary-panel');
+  if (!simData) {
+    panel.innerHTML = '';
+    return;
+  }
+  const { T0, tFinal, dist, nu } = simData;
+  const Tk  = T0 + 273.15;
+  const nuFmt = nu ? nu.toExponential(3) : '—';
+  const tempFinal = parseFloat((T0 * Math.exp(-nu * tFinal * 0.5)).toFixed(1));
+  const deltaT = parseFloat((T0 - tempFinal).toFixed(1));
+
+  panel.innerHTML = `
+    <div class="summary-card">
+      <div class="summary-card-label">Temp. inicial</div>
+      <div class="summary-card-value accent-orange">${T0} °C</div>
+      <div class="summary-card-sub">${Tk.toFixed(1)} K</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-label">Temp. final estimada</div>
+      <div class="summary-card-value accent-orange">${tempFinal} °C</div>
+      <div class="summary-card-sub">ΔT = −${deltaT} °C</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-label">Tiempo final (t)</div>
+      <div class="summary-card-value accent-cyan">${tFinal.toFixed(2)} s</div>
+      <div class="summary-card-sub">Duración registrada</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-label">Distancia</div>
+      <div class="summary-card-value accent-green">${dist} cm</div>
+      <div class="summary-card-sub">máx. permitido 12 cm</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-label">Viscosidad μ(T₀)</div>
+      <div class="summary-card-value accent-cyan">${nuFmt}</div>
+      <div class="summary-card-sub">Pa·s — Hagen-Poiseuille</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-label">Caudal Q</div>
+      <div class="summary-card-value">${(V_INY / tFinal).toExponential(2)}</div>
+      <div class="summary-card-sub">m³/s (V/t)</div>
+    </div>
+  `;
+}
+
+// ── Sidebar info ───────────────────────────────────────────
+function renderSidebarInfo() {
+  const el = document.getElementById('sidebar-data-info');
+  if (!simData) {
+    el.innerHTML = `<span style="color:#ff6b6b;">Sin datos</span><br/>Ejecuta la simulación primero.`;
+    return;
+  }
+  const { T0, tFinal, dist, nu } = simData;
+  el.innerHTML = `
+    <span>T₀</span> ${T0} °C<br/>
+    <span>t final</span> ${tFinal.toFixed(2)} s<br/>
+    <span>Distancia</span> ${dist} cm<br/>
+    <span>μ</span> ${nu ? nu.toExponential(3) : '—'} Pa·s
+  `;
+}
+
+// ── Análisis textual ───────────────────────────────────────
+function renderAnalysis() {
+  const box = document.getElementById('analysis-box');
+  const show = document.getElementById('show-analysis').checked;
+  if (!simData || !show) { box.style.display = 'none'; return; }
+
+  const { T0, tFinal, dist, nu } = simData;
+  const tempFinal = T0 * Math.exp(-nu * tFinal * 0.5);
+  const deltaT    = (T0 - tempFinal).toFixed(2);
+  const Q         = (V_INY / tFinal).toExponential(3);
+  const nuFinal   = calcViscosity(tempFinal, tFinal);
+  const deltaNu   = nu && nuFinal ? ((nuFinal - nu) / nu * 100).toFixed(1) : '—';
+  const regime    = nu < 0.01 ? 'convectivo dominante (bajo ν)' : nu < 0.1 ? 'régimen mixto' : 'difusivo dominante (alto ν)';
+
+  box.style.display = 'block';
+  box.innerHTML = `
+    <strong>ANÁLISIS DE RESULTADOS</strong><br/><br/>
+    — Temperatura inicial: <span class="highlight">${T0} °C</span> → temperatura final estimada: <span class="highlight">${tempFinal.toFixed(2)} °C</span>
+       (caída de <span class="highlight">${deltaT} °C</span> en ${tFinal.toFixed(2)} s usando disipación viscosa).<br/>
+    — Caudal de inyección Q = V_iny / t = <strong>${Q} m³/s</strong>.<br/>
+    — Viscosidad calculada por Hagen-Poiseuille + Arrhenius en T₀: <strong>${nu ? nu.toExponential(3) : '—'} Pa·s</strong>.
+       Al final de la simulación (T ≈ ${tempFinal.toFixed(1)} °C): <strong>${nuFinal ? nuFinal.toExponential(3) : '—'} Pa·s</strong>
+       (variación: <span class="highlight">${deltaNu}%</span>).<br/>
+    — Distancia registrada: <strong>${dist} cm</strong>${dist > 0 ? ` → dentro del rango permitido (≤ 12 cm).` : ` → sin desplazamiento registrado.`}<br/>
+    — Régimen de la ecuación de Burgers: <span class="highlight">${regime}</span>.<br/>
+    — El perfil u(x,t) muestra cómo la no linealidad (u·∂u/∂x) genera asimetría
+       mientras que la difusión (ν·∂²u/∂x²) suaviza los gradientes con el tiempo.
+  `;
+}
+
+// ══════════════════════════════════════════════════════════
+//  ESTADO SIN DATOS
+// ══════════════════════════════════════════════════════════
+function renderNoData() {
+  document.getElementById('summary-panel').innerHTML = '';
+  const container = document.getElementById('chart-container');
+  if (myChart) { myChart.destroy(); myChart = null; }
+  container.innerHTML = `
+    <div class="no-data-state">
+      <div class="no-data-icon">📊</div>
+      <div class="no-data-text">Sin datos de simulación</div>
+      <div class="no-data-sub">Ve a la ventana de Simulación, configura los parámetros, inicia y pausa cuando desees. Los datos se cargarán aquí automáticamente.</div>
+      <a href="simulacion.html" class="go-sim-btn">IR A SIMULACIÓN →</a>
+    </div>
+  `;
+  document.getElementById('analysis-box').style.display = 'none';
+}
+
+function restoreCanvas() {
+  const container = document.getElementById('chart-container');
+  if (!container.querySelector('canvas')) {
+    container.innerHTML = '<canvas id="burgersChart"></canvas>';
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  RENDER PRINCIPAL
+// ══════════════════════════════════════════════════════════
+function renderAll() {
+  loadSimData();
+  if (!simData) {
+    renderNoData();
+    renderSidebarInfo();
+    return;
+  }
+  restoreCanvas();
+  renderSummary();
+  renderSidebarInfo();
+  drawChart();
+  renderAnalysis();
+}
+
+// ── Escuchar cambios de checkbox en tiempo real ────────────
+['show-legend','smooth-lines','show-analysis'].forEach(id => {
+  document.getElementById(id).addEventListener('change', renderAll);
+});
+
+window.addEventListener('load', renderAll);
+
+// ══════════════════════════════════════════════════════════
+//  EXPOSICIÓN PARA simulacion.html
+//  En simulacion.html, al pausar/reiniciar llama:
+//  BurgersGrafica.saveResult({ T0, tFinal, dist, nu })
+// ══════════════════════════════════════════════════════════
+window.BurgersGrafica = {
+  saveResult(data) {
+    localStorage.setItem('burgers_sim_result', JSON.stringify(data));
+  }
+};
+
+// ══════════════════════════════════════════════════════════
+//  DEMO: si no hay datos guardados, carga datos de ejemplo
+//  para que la gráfica no aparezca vacía la primera vez
+// ══════════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  if (!localStorage.getItem('burgers_sim_result')) {
+    // datos de ejemplo
+    const demo = { T0: 25, tFinal: 10, dist: 5, nu: calcViscosity(25, 10) };
+    localStorage.setItem('burgers_sim_result', JSON.stringify(demo));
+    renderAll();
+  }
+});
+</script>
+</body>
+</html>

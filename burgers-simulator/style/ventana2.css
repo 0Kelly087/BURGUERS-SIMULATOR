@@ -1,0 +1,120 @@
+/* ── Ventana 2: Menú Principal ── */
+.menu-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 64px);
+  padding: 60px 20px;
+}
+
+.menu-title {
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: var(--gray);
+  text-transform: uppercase;
+  margin-bottom: 56px;
+  text-align: center;
+  animation: fadeInUp 0.5s ease both;
+}
+.menu-title::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 2px;
+  background: var(--orange);
+  box-shadow: 0 0 10px var(--orange);
+  margin: 14px auto 0;
+  border-radius: 2px;
+}
+
+.menu-cards {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.menu-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 220px;
+  padding: 44px 24px;
+  border-radius: 14px;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.5s ease both;
+}
+
+.menu-card-tutorial {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+}
+.menu-card-sim {
+  background: var(--orange);
+  border: 1px solid var(--orange-glow);
+  box-shadow: var(--neon-orange);
+}
+.menu-card-docs {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+}
+
+.menu-card:hover { transform: translateY(-6px) scale(1.03); }
+.menu-card-tutorial:hover { border-color: var(--cyan); box-shadow: var(--neon-cyan); }
+.menu-card-sim:hover { box-shadow: 0 0 30px #f47920, 0 0 70px #f47920aa; }
+.menu-card-docs:hover { border-color: var(--cyan); box-shadow: var(--neon-cyan); }
+
+.menu-card-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.menu-card-icon svg { width: 52px; height: 52px; stroke-width: 1.5; }
+
+.menu-card-tutorial .menu-card-icon svg,
+.menu-card-docs .menu-card-icon svg { stroke: var(--cyan); }
+.menu-card-sim .menu-card-icon svg { stroke: #fff; }
+
+.menu-card-name {
+  font-family: var(--font-title);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  color: var(--white);
+}
+.menu-card-sim .menu-card-name { color: #fff; }
+
+.menu-card-desc {
+  font-size: 0.78rem;
+  color: var(--gray);
+  text-align: center;
+  line-height: 1.5;
+}
+.menu-card-sim .menu-card-desc { color: rgba(255,255,255,0.85); }
+
+/* Shimmer overlay */
+.menu-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.05) 50%, transparent 70%);
+  transform: rotate(45deg) translateX(-100%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+.menu-card:hover::before { transform: rotate(45deg) translateX(100%); }

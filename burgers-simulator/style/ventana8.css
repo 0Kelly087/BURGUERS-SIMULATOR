@@ -1,0 +1,187 @@
+/* ── Ventana 8: Documentación ── */
+.docs-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(100vh - 64px);
+  padding: 48px 24px;
+}
+
+.docs-title {
+  font-family: var(--font-title);
+  font-size: 0.85rem;
+  letter-spacing: 0.22em;
+  color: var(--gray);
+  text-transform: uppercase;
+  margin-bottom: 48px;
+  text-align: center;
+}
+.docs-title::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 2px;
+  background: var(--orange);
+  box-shadow: 0 0 8px var(--orange);
+  margin: 12px auto 0;
+  border-radius: 2px;
+}
+
+.docs-main-cards {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 48px;
+}
+
+.docs-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 200px;
+  padding: 36px 20px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+.docs-card-code {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+}
+.docs-card-eq {
+  background: var(--orange);
+  border: 1px solid var(--orange-glow);
+  box-shadow: var(--neon-orange);
+}
+.docs-card-proj {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+}
+.docs-card:hover { transform: translateY(-5px) scale(1.03); }
+.docs-card-code:hover, .docs-card-proj:hover { border-color: var(--cyan); box-shadow: var(--neon-cyan); }
+.docs-card-eq:hover { box-shadow: 0 0 30px var(--orange), 0 0 70px rgba(244,121,32,0.5); }
+
+.docs-card-icon svg { width: 48px; height: 48px; stroke-width: 1.5; }
+.docs-card-code .docs-card-icon svg,
+.docs-card-proj .docs-card-icon svg { stroke: var(--cyan); }
+.docs-card-eq .docs-card-icon svg { stroke: #fff; }
+
+.docs-card-name {
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: var(--white);
+}
+.docs-card-desc {
+  font-size: 0.74rem;
+  color: var(--gray);
+  text-align: center;
+  line-height: 1.5;
+}
+.docs-card-eq .docs-card-desc { color: rgba(255,255,255,0.8); }
+
+/* Panels */
+.docs-panels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 1100px;
+}
+
+.docs-panel {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  animation: fadeInUp 0.5s ease;
+}
+
+.docs-panel-header {
+  padding: 14px 20px;
+  background: rgba(0,0,0,0.3);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-title);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--white);
+  text-transform: uppercase;
+}
+
+.docs-panel-body { padding: 20px; }
+
+/* Code panel */
+.code-block {
+  background: rgba(0,0,0,0.4);
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  max-height: 400px;
+  overflow-y: auto;
+}
+.code-line {
+  display: flex;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.8;
+  color: #a8d8f0;
+}
+.code-line-num { color: rgba(255,255,255,0.2); min-width: 20px; user-select: none; }
+.kw-import { color: #c792ea; }
+.kw-def { color: #82aaff; }
+.kw-return { color: #f47920; }
+.kw-comment { color: rgba(255,255,255,0.35); font-style: italic; }
+
+/* Equation panel */
+.eq-display {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  color: var(--cyan);
+  text-shadow: var(--neon-cyan);
+  margin: 16px 0;
+  line-height: 2;
+}
+.eq-vars { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.eq-var-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.82rem;
+}
+.eq-var-sym {
+  font-family: var(--font-mono);
+  color: var(--orange);
+  min-width: 20px;
+  flex-shrink: 0;
+}
+.eq-var-def { color: rgba(240,244,255,0.75); line-height: 1.4; }
+
+/* Project panel */
+.proj-table { display: flex; flex-direction: column; gap: 12px; }
+.proj-row {
+  display: flex;
+  gap: 12px;
+  font-size: 0.83rem;
+  align-items: flex-start;
+}
+.proj-key {
+  font-family: var(--font-title);
+  font-size: 0.7rem;
+  color: var(--gray);
+  letter-spacing: 0.08em;
+  min-width: 90px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+.proj-val { color: var(--white); line-height: 1.4; }

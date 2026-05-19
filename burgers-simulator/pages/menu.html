@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Burgers — Menú Principal</title>
+  <link rel="stylesheet" href="../style/main.css"/>
+  <link rel="stylesheet" href="../style/nav.css"/>
+  <link rel="stylesheet" href="../style/ventana2.css"/>
+</head>
+<body>
+<div class="page-wrap">
+  <div id="navbar-placeholder" data-page="menu" data-depth="1"></div>
+
+  <main class="menu-wrap">
+    <h2 class="menu-title">Selecciona una opción</h2>
+
+    <div class="menu-cards">
+      <!-- Tutorial -->
+      <a href="tutorial.html" class="menu-card menu-card-tutorial anim-fadeInUp anim-delay-1">
+        <div class="menu-card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+        </div>
+        <div class="menu-card-name">TUTORIAL</div>
+        <div class="menu-card-desc">Aprende a usar el simulador paso a paso</div>
+      </a>
+
+      <!-- Simulación (highlight) -->
+      <a href="simulacion.html" class="menu-card menu-card-sim anim-fadeInUp anim-delay-2">
+        <div class="menu-card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15M14.25 3.104c.251.023.501.05.75.082"/>
+          </svg>
+        </div>
+        <div class="menu-card-name">SIMULACIÓN</div>
+        <div class="menu-card-desc">Ejecute y visualice la simulación</div>
+      </a>
+
+      <!-- Documentación -->
+      <a href="documentacion.html" class="menu-card menu-card-docs anim-fadeInUp anim-delay-3">
+        <div class="menu-card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+          </svg>
+        </div>
+        <div class="menu-card-name">DOCUMENTACIÓN</div>
+        <div class="menu-card-desc">Explora el código, ecuaciones y proyecto</div>
+      </a>
+    </div>
+  </main>
+</div>
+<script src="../js/nav.js"></script>
+<script src="../js/main.js"></script>
+</body>
+</html>

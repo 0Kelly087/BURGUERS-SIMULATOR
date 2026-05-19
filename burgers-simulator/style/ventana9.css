@@ -1,0 +1,121 @@
+/* ── Ventana 9: Arduino/Serial ── */
+.arduino-wrap {
+  padding: 40px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.arduino-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  animation: fadeInUp 0.5s ease;
+}
+.arduino-header h1 {
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--white);
+}
+.arduino-header h1 span { color: var(--orange); }
+
+.arduino-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+.badge-disconnected { background: rgba(255,80,80,0.15); border: 1px solid rgba(255,80,80,0.4); color: #ff8080; }
+.badge-connected { background: rgba(126,255,158,0.1); border: 1px solid rgba(126,255,158,0.4); color: #7eff9e; box-shadow: 0 0 10px rgba(126,255,158,0.2); }
+.badge-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse-glow 1.2s infinite; }
+
+.arduino-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.arduino-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  animation: fadeInUp 0.5s ease both;
+}
+
+.arduino-card-title {
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: var(--gray);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.arduino-connect-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+.arduino-connect-row .param-field { flex: 1; }
+
+.serial-monitor {
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  height: 240px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.8;
+}
+.serial-line { color: var(--gray); }
+.serial-line.type-in { color: var(--cyan); }
+.serial-line.type-data { color: var(--orange); }
+.serial-line.type-ok { color: #7eff9e; }
+.serial-line.type-err { color: #ff6b6b; }
+.serial-timestamp { opacity: 0.5; margin-right: 8px; }
+
+.arduino-send-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.arduino-send-row input { flex: 1; }
+
+.arduino-data-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 8px;
+}
+.arduino-data-card {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+}
+.arduino-data-val {
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--orange);
+  text-shadow: 0 0 10px rgba(244,121,32,0.5);
+}
+.arduino-data-lbl {
+  font-size: 0.7rem;
+  color: var(--gray);
+  margin-top: 4px;
+}

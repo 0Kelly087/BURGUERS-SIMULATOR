@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Burgers Simulator — Inicio</title>
+  <link rel="stylesheet" href="style/main.css"/>
+  <link rel="stylesheet" href="style/ventana1.css"/>
+</head>
+<body>
+<div class="page-wrap">
+  <!-- Floating particles -->
+  <div class="inicio-particles" id="particles"></div>
+
+  <div class="inicio-wrap">
+    <!-- Equation -->
+    <div class="inicio-equation">
+      ∂u/∂t + u·∂u/∂x = ν·∂²u/∂x²
+    </div>
+
+    <!-- Logo block -->
+    <div class="inicio-logo-wrap">
+      <!-- Big styled logo rendered in HTML -->
+      <div class="logo-main">
+        <div class="logo-waves">
+          <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg" style="width:120px;height:60px;position:absolute;left:0;top:0;opacity:.35">
+            <path d="M0 40 Q15 15 30 40 Q45 65 60 40 Q75 15 90 40 Q105 65 120 40" stroke="#00d4ff" stroke-width="2.5" fill="none"/>
+            <path d="M0 45 Q18 22 36 45 Q54 68 72 45 Q90 22 108 45" stroke="#f47920" stroke-width="1.8" fill="none" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="logo-text-block">
+          <span class="logo-b">B</span><span class="logo-u">Ü</span><span class="logo-r">R</span><span class="logo-g">G</span><span class="logo-ue">Ü</span><span class="logo-e">E</span><span class="logo-rs">RS</span>
+        </div>
+        <div style="text-align:center;margin-top:6px;">
+          <span style="font-family:var(--font-title);font-size:.65rem;letter-spacing:.25em;color:var(--orange);opacity:.9;text-shadow:var(--neon-orange)">ECUACIÓN DE BURGERS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tagline -->
+    <div class="inicio-tagline">
+      <span class="tagline-dot"></span>
+      <span>FÍSICA</span>
+      <span class="tagline-dot"></span>
+      <span>MATEMÁTICAS</span>
+      <span class="tagline-dot"></span>
+      <span>COMPUTACIÓN</span>
+      <span class="tagline-dot"></span>
+    </div>
+
+    <!-- Binary -->
+    <div class="inicio-binary">
+      01010 &nbsp;<span class="nu">ν</span>&nbsp; 10101
+    </div>
+
+    <!-- CTA Button -->
+    <div class="inicio-btn-wrap">
+      <a href="pages/menu.html" class="btn-primary inicio-btn">
+        INICIAR &nbsp;→
+      </a>
+    </div>
+  </div>
+
+  <!-- Bottom wave -->
+  <svg class="inicio-wave" viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0 60 Q180 10 360 60 Q540 110 720 60 Q900 10 1080 60 Q1260 110 1440 60 L1440 120 L0 120Z" fill="#00d4ff"/>
+    <path d="M0 80 Q200 30 400 80 Q600 130 800 80 Q1000 30 1200 80 Q1320 110 1440 80 L1440 120 L0 120Z" fill="#f47920" opacity=".5"/>
+  </svg>
+</div>
+
+<style>
+/* Extra logo styles inline for the stylized text */
+.logo-main {
+  position: relative;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.logo-waves { position: relative; height: 0; }
+.logo-text-block {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(3rem, 12vw, 6rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  position: relative;
+  display: inline-block;
+}
+.logo-b, .logo-r, .logo-e { color: #0a1628; -webkit-text-stroke: 2px var(--cyan); text-shadow: 0 0 30px rgba(0,212,255,0.6); }
+.logo-u, .logo-g, .logo-ue, .logo-rs { color: var(--orange); text-shadow: var(--neon-orange); }
+/* Atomic glyph on one letter */
+.logo-ue {
+  position: relative;
+  display: inline-block;
+}
+.logo-ue::before {
+  content: '⚛';
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  font-size: 0.3em;
+  color: var(--cyan);
+  opacity: 0.7;
+}
+</style>
+
+<script src="js/main.js"></script>
+<script>
+// Particle generator
+(function(){
+  const wrap = document.getElementById('particles');
+  for(let i=0;i<40;i++){
+    const p = document.createElement('div');
+    p.className='particle';
+    p.style.left = Math.random()*100+'%';
+    p.style.width = p.style.height = (Math.random()*3+1)+'px';
+    p.style.background = Math.random()>.5 ? 'var(--cyan)' : 'var(--orange)';
+    p.style.animationDuration = (Math.random()*8+6)+'s';
+    p.style.animationDelay = (Math.random()*8)+'s';
+    wrap.appendChild(p);
+  }
+})();
+</script>
+</body>
+</html>

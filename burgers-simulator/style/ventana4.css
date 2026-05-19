@@ -1,0 +1,187 @@
+/* ── Ventanas 4-6: Simulación ── */
+.sim-wrap {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: calc(100vh - 64px);
+  gap: 0;
+}
+
+.sim-sidebar {
+  background: rgba(10,22,40,0.9);
+  border-right: 1px solid var(--border);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sim-section-title {
+  font-family: var(--font-title);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--gray);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.param-group { display: flex; flex-direction: column; gap: 14px; }
+
+.param-field { display: flex; flex-direction: column; gap: 6px; }
+
+.sim-apply-btn {
+  width: 100%;
+  justify-content: center;
+  margin-top: 8px;
+  font-size: 0.78rem;
+  padding: 12px;
+}
+
+/* Main content */
+.sim-main {
+  padding: 32px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Controls block */
+.controls-title {
+  font-family: var(--font-title);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  color: var(--gray);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.controls-btns {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ctrl-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 90px;
+  padding: 16px 10px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.ctrl-btn svg { width: 28px; height: 28px; stroke-width: 2; }
+
+.ctrl-btn-start { background: var(--orange); box-shadow: 0 0 12px rgba(244,121,32,0.4); }
+.ctrl-btn-pause { background: var(--navy-mid); border: 1px solid var(--border); color: var(--gray); }
+.ctrl-btn-reset { background: var(--navy-mid); border: 1px solid var(--border); color: var(--gray); }
+
+.ctrl-btn-start:hover { box-shadow: var(--neon-orange); transform: scale(1.06); }
+.ctrl-btn-pause:hover { border-color: var(--cyan); color: var(--cyan); transform: scale(1.06); }
+.ctrl-btn-reset:hover { border-color: var(--gray); color: var(--white); transform: scale(1.06); }
+
+.ctrl-btn:active { transform: scale(0.95); }
+.ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* Readouts row */
+.readouts-row {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.readout-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.readout-value {
+  font-family: var(--font-title);
+  font-size: 2.8rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--white);
+  text-shadow: 0 0 15px rgba(240,244,255,0.3);
+  transition: color 0.3s;
+}
+
+.readout-value.running { color: var(--orange); text-shadow: var(--neon-orange); animation: pulse-glow 1.5s infinite; }
+
+/* Thermometer */
+.thermo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-left: 20px;
+}
+.thermo-label {
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  color: var(--gray);
+  text-align: center;
+}
+.thermo-value {
+  font-family: var(--font-title);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--orange);
+  text-shadow: var(--neon-orange);
+}
+.thermo-visual {
+  width: 28px;
+  height: 100px;
+  border: 2px solid var(--orange);
+  border-radius: 14px 14px 50% 50%;
+  position: relative;
+  overflow: hidden;
+  background: rgba(244,121,32,0.1);
+}
+.thermo-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--orange);
+  transition: height 0.8s ease;
+  box-shadow: 0 0 10px var(--orange);
+}
+
+/* Status line */
+.sim-status {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,0.2);
+}
+.sim-status.status-idle { color: var(--gray); }
+.sim-status.status-running { color: var(--orange); border-color: rgba(244,121,32,0.4); animation: pulse-glow 1.5s infinite; }
+.sim-status.status-paused { color: var(--cyan); border-color: rgba(0,212,255,0.4); }
+.sim-status.status-distance { color: #7eff9e; border-color: rgba(126,255,158,0.4); }
+
+/* ventana5-6 extras */
+.sim-distance-registered {
+  font-family: var(--font-title);
+  font-size: 0.85rem;
+  color: #7eff9e;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 10px #7eff9e;
+  margin-top: 8px;
+}

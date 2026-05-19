@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Burgers — Documentación</title>
+  <link rel="stylesheet" href="../style/main.css"/>
+  <link rel="stylesheet" href="../style/nav.css"/>
+  <link rel="stylesheet" href="../style/ventana8.css"/>
+</head>
+<body>
+<div class="page-wrap">
+  <div id="navbar-placeholder" data-page="documentacion" data-depth="1"></div>
+
+  <div class="docs-wrap">
+    <h2 class="docs-title">Documentación del Proyecto</h2>
+
+    <!-- Main option cards -->
+    <div class="docs-main-cards">
+      <a class="docs-card docs-card-code" onclick="showPanel('code')">
+        <div class="docs-card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/>
+          </svg>
+        </div>
+        <div class="docs-card-name">VER CÓDIGO</div>
+        <div class="docs-card-desc">Explora el código fuente del proyecto</div>
+      </a>
+      <a class="docs-card docs-card-eq" onclick="showPanel('eq')">
+        <div class="docs-card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5"/>
+          </svg>
+        </div>
+        <div class="docs-card-name">VER ECUACIONES</div>
+        <div class="docs-card-desc">Consulta las ecuaciones utilizadas</div>
+      </a>
+      <a class="docs-card docs-card-proj" onclick="showPanel('proj')">
+        <div class="docs-card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>
+          </svg>
+        </div>
+        <div class="docs-card-name">VER PROYECTO</div>
+        <div class="docs-card-desc">Información general del proyecto</div>
+      </a>
+    </div>
+
+    <!-- Panels -->
+    <div class="docs-panels" id="panels-area" style="display:none">
+      <!-- Code -->
+      <div class="docs-panel" id="panel-code" style="display:none">
+        <div class="docs-panel-header">Código Fuente — simulacion.js</div>
+        <div class="docs-panel-body">
+          <div class="code-block">
+            <div class="code-line"><span class="code-line-num">1</span><span class="kw-import">import</span> numpy as np</div>
+            <div class="code-line"><span class="code-line-num">2</span></div>
+            <div class="code-line"><span class="code-line-num">3</span><span class="kw-def">def</span> burgers_equation(u, nu, dx, dt):</div>
+            <div class="code-line"><span class="code-line-num">4</span>&nbsp;&nbsp;dudt = np.zeros_like(u)</div>
+            <div class="code-line"><span class="code-line-num">5</span>&nbsp;&nbsp;dudx = np.gradient(u, dx)</div>
+            <div class="code-line"><span class="code-line-num">6</span>&nbsp;&nbsp;d2udx2 = np.gradient(dudx, dx)</div>
+            <div class="code-line"><span class="code-line-num">7</span>&nbsp;&nbsp;dudt = -u * dudx + nu * d2udx2</div>
+            <div class="code-line"><span class="code-line-num">8</span>&nbsp;&nbsp;<span class="kw-return">return</span> dudt</div>
+            <div class="code-line"><span class="code-line-num">9</span></div>
+            <div class="code-line"><span class="code-line-num">10</span><span class="kw-comment"># Condición inicial Gaussiana</span></div>
+            <div class="code-line"><span class="code-line-num">11</span><span class="kw-def">def</span> initial_condition(x, x0, sigma, amp):</div>
+            <div class="code-line"><span class="code-line-num">12</span>&nbsp;&nbsp;<span class="kw-return">return</span> amp * np.exp(-(x-x0)**2 / (2*sigma**2))</div>
+            <div class="code-line"><span class="code-line-num">13</span></div>
+            <div class="code-line"><span class="code-line-num">14</span><span class="kw-comment"># Integración Runge-Kutta 4</span></div>
+            <div class="code-line"><span class="code-line-num">15</span><span class="kw-def">def</span> rk4_step(u, nu, dx, dt):</div>
+            <div class="code-line"><span class="code-line-num">16</span>&nbsp;&nbsp;k1 = burgers_equation(u, nu, dx, dt)</div>
+            <div class="code-line"><span class="code-line-num">17</span>&nbsp;&nbsp;k2 = burgers_equation(u+dt/2*k1, nu, dx, dt)</div>
+            <div class="code-line"><span class="code-line-num">18</span>&nbsp;&nbsp;k3 = burgers_equation(u+dt/2*k2, nu, dx, dt)</div>
+            <div class="code-line"><span class="code-line-num">19</span>&nbsp;&nbsp;k4 = burgers_equation(u+dt*k3, nu, dx, dt)</div>
+            <div class="code-line"><span class="code-line-num">20</span>&nbsp;&nbsp;<span class="kw-return">return</span> u + dt/6*(k1+2*k2+2*k3+k4)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Equations -->
+      <div class="docs-panel" id="panel-eq" style="display:none">
+        <div class="docs-panel-header">Ecuación de Burgers</div>
+        <div class="docs-panel-body">
+          <div class="eq-display">∂u/∂t + u·∂u/∂x = ν·∂²u/∂x²</div>
+          <div style="color:var(--gray);font-size:.8rem;margin-bottom:12px;font-family:var(--font-title);letter-spacing:.1em;">Donde:</div>
+          <div class="eq-vars">
+            <div class="eq-var-row"><span class="eq-var-sym">u</span><span class="eq-var-def">= velocidad del fluido / temperatura</span></div>
+            <div class="eq-var-row"><span class="eq-var-sym">t</span><span class="eq-var-def">= tiempo de simulación</span></div>
+            <div class="eq-var-row"><span class="eq-var-sym">x</span><span class="eq-var-def">= coordenada espacial</span></div>
+            <div class="eq-var-row"><span class="eq-var-sym">ν</span><span class="eq-var-def">= viscosidad cinemática del fluido</span></div>
+          </div>
+          <div style="margin-top:20px;color:var(--gray);font-size:.8rem;font-family:var(--font-title);letter-spacing:.1em;">Esquema numérico (Lax-Wendroff):</div>
+          <div class="eq-display" style="font-size:.85rem;margin-top:8px;">
+            uᵢⁿ⁺¹ = uᵢⁿ − Δt·uᵢⁿ·(uᵢⁿ−uᵢ₋₁ⁿ)/Δx + ν·Δt·(uᵢ₊₁ⁿ−2uᵢⁿ+uᵢ₋₁ⁿ)/Δx²
+          </div>
+        </div>
+      </div>
+
+      <!-- Project -->
+      <div class="docs-panel" id="panel-proj" style="display:none">
+        <div class="docs-panel-header">Información del Proyecto</div>
+        <div class="docs-panel-body">
+          <div class="proj-table">
+            <div class="proj-row"><span class="proj-key">Nombre:</span><span class="proj-val">Simulador de la Ecuación de Burgers</span></div>
+            <div class="proj-row"><span class="proj-key">Versión:</span><span class="proj-val">1.0.0</span></div>
+            <div class="proj-row"><span class="proj-key">Autor:</span><span class="proj-val">Tu Nombre</span></div>
+            <div class="proj-row"><span class="proj-key">Descripción:</span><span class="proj-val">Simulador numérico de la ecuación de Burgers con visualización gráfica interactiva y soporte Arduino.</span></div>
+            <div class="proj-row"><span class="proj-key">Tecnologías:</span><span class="proj-val">HTML5, CSS3, JavaScript ES6+, Chart.js, Web Serial API</span></div>
+            <div class="proj-row"><span class="proj-key">Método:</span><span class="proj-val">Diferencias finitas (Lax-Wendroff)</span></div>
+            <div class="proj-row"><span class="proj-key">Licencia:</span><span class="proj-val">MIT</span></div>
+          </div>
+          <div style="margin-top:20px;text-align:center">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" style="width:50px;height:50px;opacity:.5">
+              <circle cx="30" cy="30" r="8" fill="#f47920"/>
+              <ellipse cx="30" cy="30" rx="28" ry="10" stroke="#00d4ff" stroke-width="2" fill="none"/>
+              <ellipse cx="30" cy="30" rx="28" ry="10" stroke="#f47920" stroke-width="1.5" fill="none" transform="rotate(60 30 30)" opacity=".7"/>
+              <ellipse cx="30" cy="30" rx="28" ry="10" stroke="#f47920" stroke-width="1.5" fill="none" transform="rotate(120 30 30)" opacity=".5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/nav.js"></script>
+<script src="../js/main.js"></script>
+<script>
+  let activePanel = null;
+
+  function showPanel(name){
+    const area = document.getElementById('panels-area');
+    if(activePanel === name){
+      area.style.display = 'none';
+      activePanel = null;
+      return;
+    }
+    ['code','eq','proj'].forEach(p=>{
+      document.getElementById('panel-'+p).style.display = (p===name) ? 'block' : 'none';
+    });
+    area.style.display = 'grid';
+    area.style.gridTemplateColumns = '1fr';
+    activePanel = name;
+  }
+</script>
+</body>
+</html>
